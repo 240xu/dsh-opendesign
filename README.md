@@ -94,3 +94,15 @@ refresh. Every model listed comes from the source profile.
 ## License
 
 MIT
+
+## Display metadata
+
+`locale/en.json` and `locale/zh.json` provide the bundle's `meta.title` and
+`meta.description`; `icon.svg` is the bundle icon. Plugin Manager reads them
+through the package's `./locale/*.json` and `./icon` exports without activating
+the plugin. No `meta.detail` document is shipped: the plugin page falls back to
+this README, as the detail reference allows.
+
+Note that a row override replaces the **complete** `config` of that row, not a
+deep merge. This bundle therefore replaces the whole `config` of `llm-pi-ai`
+and `agent-default-model` in the profile it is installed into.

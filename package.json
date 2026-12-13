@@ -1,6 +1,6 @@
 {
   "name": "dsh-opendesign",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Let OpenDesign read a DeepSeek Harness profile's live model configuration",
   "keywords": [
     "dsh",
@@ -21,6 +21,8 @@
   "homepage": "https://github.com/240xu/dsh-opendesign#readme",
   "files": [
     "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
@@ -32,5 +34,9 @@
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
+  },
+  "exports": {
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
   }
 }
