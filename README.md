@@ -106,3 +106,47 @@ this README, as the detail reference allows.
 Note that a row override replaces the **complete** `config` of that row, not a
 deep merge. This bundle therefore replaces the whole `config` of `llm-pi-ai`
 and `agent-default-model` in the profile it is installed into.
+
+## Protocol adapter (0.2.0+)
+
+OpenDesign's own `@open-design/dsh-runtime` 0.1.0 was written against the
+pre-0.3 event vocabulary: it turns `assistant/chunk` + `text-delta` into the
+JSONL `text` frames OpenDesign consumes. DSH 0.3.x no longer emits
+`assistant/chunk` (it emits `assistant/message` with `message.content` blocks),
+so OpenDesign receives `usage` but no answer text and reports
+"Agent completed without producing any output".
+
+This bundle therefore ships a small fork of that adapter and disables the
+upstream rows:
+
+```yaml
+- id: open-design-startup
+  disabled: true
+- id: open-design-runtime
+  disabled: true
+- insert:
+    - id: dsh-opendesign-startup
+      name: 'dsh-opendesign/startup'
+    - id: dsh-opendesign-runtime
+      name: 'dsh-opendesign'
+      inject: [openDesignStartup]
+```
+
+The fork maps `assistant/message.content` (`text` / `reasoning` blocks) to the
+`text` / `thinking` frames, fixes `tool/result` to read `message.toolCallId`,
+`message.isError` and flatten `message.content`, and accumulates the final
+answer so `result.output` is populated.
+
+If a future DSH release changes those events again, this fork is the place to
+update; upstream rows stay disabled so there is no double handling.
+
+### Installing a local checkout
+
+A directory install (`dsh plugin add <directory>`) links the checkout, so
+imports of `@deepseek-ai/*` resolve from the directory's real path and fail.
+Pack and install the tarball instead:
+
+```bash
+npm pack
+dsh plugin --profile open-design add ./dsh-opendesign-0.2.0.tgz
+```

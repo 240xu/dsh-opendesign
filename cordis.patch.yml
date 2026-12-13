@@ -64,3 +64,22 @@
           return PLACEHOLDER;
         }
       })()
+
+# ---- protocol adapter (forked from @open-design/dsh-runtime 0.1.0) ----------
+# The upstream adapter listens for the legacy `assistant/chunk` event, which
+# DSH 0.3.x no longer emits (it emits `assistant/message`). Without this fork
+# OpenDesign receives usage but no answer text, and reports
+# "Agent completed without producing any output".
+- id: open-design-startup
+  disabled: true
+
+- id: open-design-runtime
+  disabled: true
+
+- insert:
+    - id: dsh-opendesign-startup
+      name: 'dsh-opendesign/startup'
+
+    - id: dsh-opendesign-runtime
+      name: 'dsh-opendesign'
+      inject: [openDesignStartup]

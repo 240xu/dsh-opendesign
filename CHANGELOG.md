@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0
+
+- Ship a protocol adapter for DSH 0.3.x: this bundle now includes a fork of
+  `@open-design/dsh-runtime` 0.1.0 and disables the upstream rows
+  (`open-design-startup`, `open-design-runtime`).
+- Fix the answer-text mapping. Upstream listens for the legacy
+  `assistant/chunk` event with `text-delta` chunks; DSH 0.3.x emits
+  `assistant/message` with `message.content` blocks. Without the fix OpenDesign
+  received `usage` but no text and reported
+  "Agent completed without producing any output".
+- Fix `tool/result`: read `message.toolCallId` / `message.isError` and flatten
+  `message.content` instead of the pre-0.3 field layout.
+- Accumulate the final answer from `assistant/message` so `result.output` is
+  populated.
+- Display metadata (locales, icon) from 0.1.1 is unchanged.
+
 ## 0.1.1
 
 - Add DSH-required display metadata: exported `locale/en.json` and
