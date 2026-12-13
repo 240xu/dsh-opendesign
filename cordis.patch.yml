@@ -1,0 +1,66 @@
+# dsh-opendesign
+#
+# OpenDesign drives DeepSeek Harness through its own profile:
+#   dsh --profile open-design --models | --probe | --stdio
+#
+# `--models` lists whatever providers the *booted profile* declares. A fresh
+# `open-design` profile declares none, so the catalog is empty and OpenDesign
+# reports "no model API key configured".
+#
+# This bundle binds that profile's provider catalog to the user's own DSH
+# profile at boot time. It is a live read, not a copy:
+#   - the Loader evaluates these `!!js` expressions on every DSH start, so each
+#     OpenDesign request sees the current source configuration;
+#   - only `apiKeyEnv` references travel, never a plaintext key;
+#   - the source profile itself is left untouched.
+#
+# Source selection:
+#   DSH_OPEN_DESIGN_SOURCE          full path to a patch file (highest priority)
+#   DSH_OPEN_DESIGN_SOURCE_PROFILE  profile name under $DSH_HOME/profiles (default: web)
+#   DSH_HOME / HOME                 same resolution DSH itself uses
+#
+# Fail-closed: an unreadable or reshaped source yields an empty catalog; the
+# default-model row stays schema-valid but resolves to no route.
+
+- id: llm-pi-ai
+  config:
+    providers: !!js >-
+      (() => {
+        try {
+          const fs = process.getBuiltinModule('node:fs');
+          const path = process.getBuiltinModule('node:path');
+          const { createRequire } = process.getBuiltinModule('node:module');
+          const home = process.env.DSH_HOME || path.join(process.env.HOME || '', '.dsh');
+          const profile = process.env.DSH_OPEN_DESIGN_SOURCE_PROFILE || 'web';
+          const source = process.env.DSH_OPEN_DESIGN_SOURCE || path.join(home, 'profiles', profile, 'cordis.patch.yml');
+          if (!fs.existsSync(source)) return {};
+          const YAML = createRequire(fs.realpathSync(process.argv[1]))('yaml');
+          const doc = YAML.parse(fs.readFileSync(source, 'utf8'), { logLevel: 'silent' });
+          const row = Array.isArray(doc) ? doc.find((e) => e && e.id === 'llm-pi-ai') : undefined;
+          return (row && row.config && row.config.providers) || {};
+        } catch {
+          return {};
+        }
+      })()
+
+- id: agent-default-model
+  config: !!js >-
+      (() => {
+        const PLACEHOLDER = { provider: 'dsh-opendesign-unconfigured', model: 'unconfigured' };
+        try {
+          const fs = process.getBuiltinModule('node:fs');
+          const path = process.getBuiltinModule('node:path');
+          const { createRequire } = process.getBuiltinModule('node:module');
+          const home = process.env.DSH_HOME || path.join(process.env.HOME || '', '.dsh');
+          const profile = process.env.DSH_OPEN_DESIGN_SOURCE_PROFILE || 'web';
+          const source = process.env.DSH_OPEN_DESIGN_SOURCE || path.join(home, 'profiles', profile, 'cordis.patch.yml');
+          if (!fs.existsSync(source)) return PLACEHOLDER;
+          const YAML = createRequire(fs.realpathSync(process.argv[1]))('yaml');
+          const doc = YAML.parse(fs.readFileSync(source, 'utf8'), { logLevel: 'silent' });
+          const row = Array.isArray(doc) ? doc.find((e) => e && e.id === 'agent-default-model') : undefined;
+          const cfg = row && row.config;
+          return (cfg && cfg.provider && cfg.model) ? cfg : PLACEHOLDER;
+        } catch {
+          return PLACEHOLDER;
+        }
+      })()
