@@ -83,3 +83,16 @@
     - id: dsh-opendesign-runtime
       name: 'dsh-opendesign'
       inject: [openDesignStartup]
+
+# ---- session store ---------------------------------------------------------
+# OpenDesign runs its own DSH process; without this, every OD conversation lands
+# in the same session store as the user's DSH Web profile and shows up there as
+# an ungrouped session. Default: a dedicated `od-sessions` root.
+# Set DSH_OPEN_DESIGN_SESSION_ROOT=shared to keep using the shared store.
+- id: session-persistence-jsonl
+  config:
+    root: !!js >-
+      process.env.DSH_OPEN_DESIGN_SESSION_ROOT === 'shared'
+        ? dshHomePath('sessions')
+        : dshHomePath('od-sessions')
+

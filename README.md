@@ -62,6 +62,30 @@ Set them in the environment that launches OpenDesign (for example a systemd
 `Environment=` line for the OpenDesign service), because that is the process
 which spawns `dsh`.
 
+## Session store
+
+OpenDesign runs its own `dsh --profile open-design` process. By default this
+bundle keeps those sessions in a **dedicated root** (`$DSH_HOME/od-sessions`),
+so OD conversations do not show up in your DSH Web session list as ungrouped
+entries, and the two histories stay independent.
+
+| Variable | Meaning |
+| --- | --- |
+| *(unset)* | Isolated: `$DSH_HOME/od-sessions` |
+| `DSH_OPEN_DESIGN_SESSION_ROOT=shared` | Use the shared store (`$DSH_HOME/sessions`) |
+
+Existing sessions are not moved automatically. To migrate, copy the cwd
+directories from the shared store into the OD root (session directories are
+named after the encoded working directory, so a plain `cp -a` preserves them):
+
+```bash
+mkdir -p "$DSH_HOME/od-sessions"
+cp -a "$DSH_HOME/sessions/--srv-od-stable-"* "$DSH_HOME/od-sessions/" 2>/dev/null || true
+```
+
+Resume works from either location as long as the session's `request.cwd`
+matches the directory it was recorded under.
+
 ## Requirements
 
 - DSH `^0.3.0-alpha.1` (declared in `engines.dsh`)

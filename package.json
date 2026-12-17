@@ -1,6 +1,6 @@
 {
   "name": "dsh-opendesign",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Let OpenDesign read a DeepSeek Harness profile's live model configuration",
   "keywords": [
     "dsh",

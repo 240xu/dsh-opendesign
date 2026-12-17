@@ -1,3 +1,12 @@
+## 0.3.0
+
+- Store OpenDesign's DSH sessions under their own root (`$DSH_HOME/od-sessions`)
+  instead of the shared session store, so OD conversations no longer appear in
+  the DSH Web session list as ungrouped entries.
+- Set `DSH_OPEN_DESIGN_SESSION_ROOT=shared` to keep the previous shared-store
+  behaviour.
+- No change to the provider binding or the protocol adapter.
+
 # Changelog
 
 ## 0.2.0
